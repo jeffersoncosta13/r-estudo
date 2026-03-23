@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Preços Marketplaces</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Mercado Livre + Shopee</p>
+        <h1>Calculadora de preços com lucro por produto e por plataforma</h1>
+        <p class="hero-copy">
+          Cadastre seus produtos, configure custos, descontos, impostos e comissões para visualizar o preço ideal,
+          faturamento líquido e margem em cada canal de venda.
+        </p>
+      </div>
+      <div class="hero-card">
+        <p class="hero-card-label">Resumo da base</p>
+        <div class="hero-metrics">
+          <div>
+            <strong id="total-products">0</strong>
+            <span>produtos cadastrados</span>
+          </div>
+          <div>
+            <strong id="best-margin">0%</strong>
+            <span>maior margem atual</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout-grid">
+      <section class="panel form-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="form-title">Novo produto</h2>
+            <p>Informe os dados-base e as regras por plataforma.</p>
+          </div>
+          <button id="reset-button" class="ghost-button" type="button">Limpar</button>
+        </div>
+
+        <form id="product-form">
+          <input type="hidden" id="product-id">
+
+          <div class="grid two-columns">
+            <label>
+              <span>Produto</span>
+              <input id="name" name="name" type="text" placeholder="Ex.: Fone Bluetooth X10" required>
+            </label>
+            <label>
+              <span>SKU</span>
+              <input id="sku" name="sku" type="text" placeholder="Ex.: FONE-X10">
+            </label>
+          </div>
+
+          <div class="grid three-columns">
+            <label>
+              <span>Custo do produto (R$)</span>
+              <input id="cost" name="cost" type="number" min="0" step="0.01" required>
+            </label>
+            <label>
+              <span>Outros custos (R$)</span>
+              <input id="extraCost" name="extraCost" type="number" min="0" step="0.01" value="0">
+            </label>
+            <label>
+              <span>Lucro desejado (%)</span>
+              <input id="targetMargin" name="targetMargin" type="number" min="0" step="0.01" value="20">
+            </label>
+          </div>
+
+          <div class="platform-grid">
+            <article class="platform-card marketplace-ml">
+              <div class="platform-title-row">
+                <h3>Mercado Livre</h3>
+                <span class="tag">Canal 1</span>
+              </div>
+              <div class="grid two-columns">
+                <label>
+                  <span>Comissão de venda (%)</span>
+                  <input id="mlCommission" name="mlCommission" type="number" min="0" step="0.01" value="16">
+                </label>
+                <label>
+                  <span>Taxa fixa (R$)</span>
+                  <input id="mlFixedFee" name="mlFixedFee" type="number" min="0" step="0.01" value="6.5">
+                </label>
+                <label>
+                  <span>Desconto ofertado (%)</span>
+                  <input id="mlDiscount" name="mlDiscount" type="number" min="0" step="0.01" value="0">
+                </label>
+                <label>
+                  <span>Impostos (%)</span>
+                  <input id="mlTax" name="mlTax" type="number" min="0" step="0.01" value="8">
+                </label>
+              </div>
+            </article>
+
+            <article class="platform-card marketplace-shopee">
+              <div class="platform-title-row">
+                <h3>Shopee</h3>
+                <span class="tag">Canal 2</span>
+              </div>
+              <div class="grid two-columns">
+                <label>
+                  <span>Comissão de venda (%)</span>
+                  <input id="shopeeCommission" name="shopeeCommission" type="number" min="0" step="0.01" value="14">
+                </label>
+                <label>
+                  <span>Taxa fixa (R$)</span>
+                  <input id="shopeeFixedFee" name="shopeeFixedFee" type="number" min="0" step="0.01" value="4">
+                </label>
+                <label>
+                  <span>Desconto ofertado (%)</span>
+                  <input id="shopeeDiscount" name="shopeeDiscount" type="number" min="0" step="0.01" value="0">
+                </label>
+                <label>
+                  <span>Impostos (%)</span>
+                  <input id="shopeeTax" name="shopeeTax" type="number" min="0" step="0.01" value="8">
+                </label>
+              </div>
+            </article>
+          </div>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Salvar produto</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Simulação instantânea</h2>
+            <p>Os cálculos abaixo usam os valores atuais do formulário.</p>
+          </div>
+        </div>
+        <div id="preview-results" class="results-grid"></div>
+      </section>
+
+      <section class="panel table-panel full-width">
+        <div class="panel-header wrap">
+          <div>
+            <h2>Base de produtos</h2>
+            <p>Compare rapidamente preço sugerido, lucro e margem por plataforma.</p>
+          </div>
+          <div class="toolbar">
+            <input id="search-input" type="search" placeholder="Buscar por produto ou SKU">
+            <button id="export-button" class="secondary-button" type="button">Exportar JSON</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Custo base</th>
+                <th>Mercado Livre</th>
+                <th>Shopee</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="products-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="result-card-template">
+    <article class="result-card">
+      <div class="result-card-header">
+        <h3></h3>
+        <span class="pill"></span>
+      </div>
+      <dl></dl>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
